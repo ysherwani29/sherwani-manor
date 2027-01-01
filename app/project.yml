@@ -1,0 +1,146 @@
+# XcodeGen spec for the Hearthside app.
+# Generate the Xcode project on a Mac with:
+#   brew install xcodegen
+#   cd app && xcodegen generate && open Hearthside.xcodeproj
+name: Hearthside
+# Your own house, kept out of git: see private.example.yml.
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""                 # your Apple Developer team ID, needed to run on a phone
+    # The version people see, and the build number. App Store Connect refuses an upload whose
+    # build number it has seen before, so raise CURRENT_PROJECT_VERSION for every upload.
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  Hearthside:
+    type: application
+    platform: iOS
+    sources:
+      - path: Hearthside
+    info:
+      path: Hearthside/Info.plist
+      properties:
+        CFBundleDisplayName: Hearthside
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The app only uses the encryption built into iOS (HTTPS and WebRTC), which is exempt
+        # from export paperwork. Declaring it here stops App Store Connect asking on every upload.
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        # Every orientation, so the iPhone Duo's inner screen can run in landscape (open flat) and in
+        # portrait (half open on a table). Phone-sized screens are kept to portrait at run time, in
+        # `AppDelegate.application(_:supportedInterfaceOrientationsFor:)`, so ordinary iPhones still
+        # only run upright.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # The Spotify app's client ID, for search (Services/Spotify.swift). Set SPOTIFY_CLIENT_ID below.
+        SpotifyClientID: $(SPOTIFY_CLIENT_ID)
+        NSFaceIDUsageDescription: Face ID confirms it is you before the front door unlocks.
+        # Voice: speech is turned into words on the phone (Services/VoiceListener.swift); only the words
+        # go to Home Assistant.
+        NSMicrophoneUsageDescription: Hearthside listens when you tap the microphone, so you can control the house by voice. Speech is turned into words on this device.
+        NSSpeechRecognitionUsageDescription: Speech is turned into words on this device, so you can control the house by voice. No audio leaves it.
+        NSLocalNetworkUsageDescription: Hearthside connects to Home Assistant on your home network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        # The widgets open the app at a screen with hearthside:// links (see Model/AppLink.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.hearthside
+            CFBundleURLSchemes:
+              - hearthside
+    # What the app shares with its widgets. The App Group holds the last reading of the house and the
+    # Front Door camera's last still. The Keychain group is the app's own default group, so the
+    # Home Assistant token stays where it has always been and the widgets can read it there.
+    entitlements:
+      path: Hearthside/Hearthside.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.hearthside
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.example.hearthside
+        # Push notifications, sent by Home Assistant's hearthside_push integration (see
+        # Services/PushService.swift). Xcode signs a build run from it as "development" and changes
+        # this to "production" by itself when it exports for TestFlight or the App Store.
+        aps-environment: development
+        # Lets a doorbell ring break through a Focus.
+        com.apple.developer.usernotifications.time-sensitive: true
+    dependencies:
+      - target: HearthsideWidgets
+    settings:
+      base:
+        # Final. It cannot be changed once the app exists in App Store Connect.
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.hearthside
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # The client ID of the Spotify app made at developer.spotify.com, with the redirect URI
+        # hearthside://spotify-callback. With PKCE it is not a secret (there is no client secret).
+        # Empty: Spotify search says it is not set up.
+        SPOTIFY_CLIENT_ID: ""
+    scheme:
+      testTargets:
+        - HearthsideTests
+  # The Home Screen widgets. They share the app's model files, so the house is read the same way in both.
+  HearthsideWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: HearthsideWidgets
+      - path: Hearthside/Model
+        excludes:
+          - House3DModel.swift
+      - path: Hearthside/Views/Palette.swift
+      - path: Hearthside/Services/Keychain.swift
+      - path: Hearthside/Services/HouseAPI.swift
+      - path: Hearthside/Intents/TalkToHouseIntent.swift
+      - path: Hearthside/Services/Biometry.swift
+    info:
+      path: HearthsideWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Hearthside
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSLocalNetworkUsageDescription: Hearthside connects to Home Assistant on your home network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: HearthsideWidgets/HearthsideWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.hearthside
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.example.hearthside
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.hearthside.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # The extension has no icon of its own.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+  HearthsideTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HearthsideTests
+    dependencies:
+      - target: Hearthside
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.hearthside.tests

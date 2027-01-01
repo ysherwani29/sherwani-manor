@@ -1,0 +1,74 @@
+# Home Floorplan Card: example dashboard config for the built-in example house.
+# Paste into a dashboard card's YAML editor (or a panel view) and replace the
+# entity IDs with yours: Settings > Devices & services > Entities.
+
+type: custom:home-floorplan-card
+title: Townhouse
+default_view: plan        # plan | 3d
+default_floor: 1          # 1, 2 or 3
+orientation: auto         # auto | portrait | landscape (auto = landscape when the card is wide)
+show_sidebar: true
+
+# Aqara FP2 zones -> rooms. Room ids are listed in the README.
+# Each FP2 zone shows up as its own binary_sensor (occupancy).
+presence:
+  kitchen: binary_sensor.fp2_kitchen
+  dining_room: binary_sensor.fp2_dining
+  living_room: binary_sensor.fp2_living_room
+  primary_bedroom: binary_sensor.fp2_primary_bedroom
+  bedroom_2: binary_sensor.fp2_bedroom_2
+  office: binary_sensor.fp2_office
+  play_room: binary_sensor.fp2_play_room
+  studio: binary_sensor.fp2_studio
+
+# People. `area` is any sensor whose state is a room name or room id,
+# e.g. Bermuda BLE Trilateration's "<phone> Area" sensor.
+people:
+  - name: Alex
+    entity: person.alex
+    area: sensor.alex_iphone_area
+  - name: Sam
+    entity: person.sam
+    area: sensor.sam_iphone_area
+
+# Optional: if your HA area names differ from the room names, map them here.
+room_aliases:
+  living_room: [Lounge, Front room]
+  primary_bedroom: [Main bedroom]
+
+# Roborock: tap "Clean rooms", pick rooms on the plan, then Start.
+vacuum:
+  entity: vacuum.roborock_s8
+  segments:            # Roborock segment ids per room
+    kitchen: 16
+    dining_room: 17
+    living_room: 18
+    hall: 19
+    foyer: 20
+
+# Devices on the plan. x = feet from the stair-side wall, y = feet from the rear wall.
+# Front facade is y = 36, rear wall is y = 0. Type is inferred from the entity
+# domain; set `type` to override (light, lock, camera, doorbell, cover, vacuum, ...).
+# tap_action: toggle | more-info | none (lights/switches toggle by default)
+devices:
+  # First floor
+  - { entity: lock.front_door, name: Front door, floor: 1, x: 4, y: 36 }
+  - { entity: event.front_door_doorbell, name: Doorbell, type: doorbell, camera: camera.front_door, floor: 1, x: 6, y: 37.8 }
+  - { entity: camera.backyard, name: Backyard camera, motion: binary_sensor.backyard_motion, floor: 1, x: 18.5, y: -1.8 }
+  - { entity: cover.kitchen_shade, floor: 1, x: 11.75, y: 36 }
+  - { entity: cover.living_room_shade_left, floor: 1, x: 5, y: 0 }
+  - { entity: cover.living_room_shade_right, floor: 1, x: 10.5, y: 0 }
+  - { entity: light.kitchen, floor: 1, x: 20.5, y: 26 }
+  - { entity: light.dining_room, floor: 1, x: 21.5, y: 20 }
+  - { entity: light.living_room, floor: 1, x: 20, y: 3.5 }
+  - { entity: vacuum.roborock_s8, name: Roborock, floor: 1, x: 9, y: 24 }
+  # Second floor
+  - { entity: cover.bedroom_2_shade, floor: 2, x: 12, y: 36 }
+  - { entity: light.bedroom_2, floor: 2, x: 21, y: 22.5 }
+  - { entity: light.primary_bedroom, floor: 2, x: 13.5, y: 10.5 }
+  - { entity: cover.primary_bedroom_shades, floor: 2, x: 8, y: 0 }
+  # Third floor
+  - { entity: cover.office_shade, floor: 3, x: 12, y: 36 }
+  - { entity: light.office, floor: 3, x: 21, y: 32 }
+  - { entity: light.play_room, floor: 3, x: 3, y: 10.5 }
+  - { entity: light.studio, floor: 3, x: 21.5, y: 10.5 }

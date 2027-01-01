@@ -1,0 +1,8 @@
+{
+  "domain": "hearthside_push",
+  "name": "Hearthside Push",
+  "version": "1.0.0",
+  "codeowners": [],
+  "iot_class": "cloud_push",
+  "requirements": ["h2>=4.1.0"]
+}

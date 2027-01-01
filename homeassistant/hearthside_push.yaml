@@ -1,0 +1,17 @@
+# Push notifications to the Hearthside app: the settings the hearthside_push integration follows.
+# This file lives at /config/hearthside_push.yaml in Home Assistant (the repo keeps the master copy in
+# homeassistant/). After editing it there, run the action hearthside_push.reload
+# (Developer tools > Actions). No restart is needed.
+
+# Apple's push key, a .p8 file in /config beside this file. It is a secret and is never in the repo;
+# the ids below only say which key and whose, and are no use without the file.
+key_file: AuthKey_XXXXXXXXXX.p8
+key_id: XXXXXXXXXX
+team_id: TEAM123456           # the Apple Developer team (also in app/project.yml)
+topic: com.example.hearthside  # the app's bundle id
+
+# Who a phone can belong to: the key automations use in "to", and their person entity. A phone
+# belongs to the person whose Home Assistant user the app is signed in as.
+people:
+  robin: person.robin_hale
+  morgan: person.morgan

@@ -1,0 +1,58 @@
+# Who is home and where: the settings the hearthside_presence integration follows.
+# This file lives at /config/hearthside_presence.yaml in Home Assistant (the repo keeps the master copy in
+# homeassistant/). After editing it there, run the action hearthside_presence.reload
+# (Developer tools > Actions). No restart is needed, except to add or remove a person.
+#
+# Room ids are the app's (see custom_components/hearthside_presence/layout.json), not Home Assistant's
+# area names.
+
+timings:                  # seconds
+  gone_for: 120           # Bluetooth must lose every device this long before someone is away
+  held_for: 600           # a front door unlock alone counts as home this long
+  together: 600           # someone heard within this of another person's unlock came in with them
+  at_door: 180            # someone just in through the front door is in its room this long
+  leave_window: 300       # Bluetooth losing someone within this after a lock from outside means they left
+  leave_lead: 60          # the lock reports late, so Bluetooth may lose someone this long before it
+  look_back: 259200       # how far back the front door's history is read after a restart (3 days)
+  watch_margin: 60        # how much fresher the phone's reading must be to win over the worn watch's
+  steady_hold: 2          # a new place must hold this long, over two readings, before someone moves
+  unidentified_after: 60  # a room on this long with nobody known in it is someone else, not an arrival
+  guest_max: 43200        # a guest who came in with a door code counts as home at most this long (12 h)
+
+near_proxy_feet: 6        # a device this close to its proxy is in the proxy's room
+
+front_door:
+  lock: lock.front_door
+  operator: sensor.front_door_operator   # who worked the lock; "keypad" from outside
+  room: entry_hall                             # where someone just in is
+  locked_from_outside: One-Touch Lock
+  not_guests: [One-Touch Lock, Keypad, Unknown] # keypad names that are not a person
+
+people:
+  robin:
+    name: Robin
+    person: person.robin_hale
+    lock_name: Robin Hale                  # their name in the Yale app
+    # code_given_out: true                     # for someone who comes in by fingerprint and lends out their code:
+    #                                          # an unlock with that code then counts as a guest, not as them
+    devices:
+      - {kind: phone, name: robin_s_iphone}    # Bermuda's name for the device
+      - {kind: watch, name: robin_s_apple_watch}
+  morgan:
+    name: Morgan
+    person: person.morgan
+    lock_name: Morgan Hale
+    devices:
+      - {kind: phone, name: morgan_s_iphone}
+
+presence:                 # room id: its Aqara FP2 presence sensor
+  kitchen: binary_sensor.kitchen_presence
+  dining_room: binary_sensor.dining_room_presence
+  entry_hall: binary_sensor.parlor_hallway_presence
+  living_room: binary_sensor.living_room_presence
+  primary_bedroom: binary_sensor.primary_bedroom_presence
+  guest_bedroom: binary_sensor.guest_bedroom_presence
+  hall_2: binary_sensor.second_floor_hallway_presence
+  office: binary_sensor.office_presence
+  hall_3: binary_sensor.third_floor_landing_presence
+  playroom: binary_sensor.playroom_presence

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Townhouse Floorplan</title>
+  <style>
+    :root {
+      --primary-text-color: #1d2230;
+      --secondary-text-color: #6b7280;
+      --card-background-color: #ffffff;
+      --secondary-background-color: #eef1f5;
+      --divider-color: rgba(0,0,0,.12);
+      --primary-color: #2f80ed;
+      --page-bg: #e6e9ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --primary-text-color: #e6e8ee;
+        --secondary-text-color: #9aa3b5;
+        --card-background-color: #1c1f26;
+        --secondary-background-color: #272b35;
+        --divider-color: rgba(255,255,255,.12);
+        --page-bg: #111318;
+        --fp-wall-color: #b8c0d0;
+      }
+    }
+    :root[data-theme="dark"] {
+      --primary-text-color: #e6e8ee;
+      --secondary-text-color: #9aa3b5;
+      --card-background-color: #1c1f26;
+      --secondary-background-color: #272b35;
+      --divider-color: rgba(255,255,255,.12);
+      --page-bg: #111318;
+      --fp-wall-color: #b8c0d0;
+    }
+    body { margin: 0; background: var(--page-bg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--primary-text-color); }
+    main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+    .note { font-size: 13px; color: var(--secondary-text-color); margin: 0 4px 10px; }
+    home-floorplan-card { box-shadow: 0 2px 10px rgba(0,0,0,.08); border-radius: 14px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px); opacity: 0;
+      background: #1d2230; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+      transition: all .25s ease; pointer-events: none; max-width: calc(100% - 32px);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="note">Demo with simulated data. People move every few seconds, the doorbell rings, and the vacuum runs. Tap devices, people and floors.</p>
+    <home-floorplan-card id="card"></home-floorplan-card>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script type="module">
+    import '../home-floorplan-card.js';
+    import { DEMO_CONFIG } from './demo-config.js';
+    import { createMockHass } from './mock-hass.js';
+
+    const card = document.getElementById('card');
+    const toast = document.getElementById('toast');
+    let t;
+    const say = (msg) => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('show'), 2200); };
+    const params = new URLSearchParams(location.search);
+    if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
+    const config = { ...DEMO_CONFIG };
+    if (params.get('view')) config.default_view = params.get('view');
+    if (params.get('floor')) config.default_floor = Number(params.get('floor'));
+    card.setConfig(config);
+    createMockHass(card, {
+      onMoreInfo: (id) => say(`Would open details for ${id}`),
+      onService: (d, s, data) => say(`Called ${d}.${s} ${data.entity_id || ''}`),
+    });
+  </script>
+</body>
+</html>

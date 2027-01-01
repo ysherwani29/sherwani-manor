@@ -1,0 +1,159 @@
+{
+  "generated_by": "design/floorplan/build_floorplan.py; do not edit by hand",
+  "floors": [
+    {
+      "id": "parlor",
+      "name": "Parlor Floor",
+      "aliases": [
+        "First Floor"
+      ],
+      "rooms": [
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "aliases": []
+        },
+        {
+          "id": "powder_room",
+          "name": "Powder Room",
+          "aliases": []
+        },
+        {
+          "id": "dining_room",
+          "name": "Dining Room",
+          "aliases": []
+        },
+        {
+          "id": "entry_hall",
+          "name": "Entry Hallway",
+          "aliases": [
+            "Entry Hall",
+            "Parlor Hallway"
+          ]
+        },
+        {
+          "id": "entry_closet",
+          "name": "Entry Closet",
+          "aliases": []
+        },
+        {
+          "id": "living_room",
+          "name": "Living Room",
+          "aliases": [
+            "Front Room"
+          ]
+        },
+        {
+          "id": "vestibule",
+          "name": "Vestibule",
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Second Floor",
+      "aliases": [],
+      "rooms": [
+        {
+          "id": "bath_2",
+          "name": "Guest En-suite",
+          "aliases": [
+            "Bath",
+            "Guest Bath"
+          ]
+        },
+        {
+          "id": "guest_bedroom",
+          "name": "Guest Bedroom",
+          "aliases": [
+            "Bedroom 2"
+          ]
+        },
+        {
+          "id": "hall_2",
+          "name": "Hallway",
+          "aliases": [
+            "Hall",
+            "Second Floor Hallway"
+          ]
+        },
+        {
+          "id": "primary_bath",
+          "name": "Primary En-suite",
+          "aliases": [
+            "Primary Bath",
+            "Master Bath"
+          ]
+        },
+        {
+          "id": "hall_closet",
+          "name": "Hall Closet",
+          "aliases": []
+        },
+        {
+          "id": "primary_closet",
+          "name": "Primary Closet",
+          "aliases": []
+        },
+        {
+          "id": "primary_bedroom",
+          "name": "Primary Bedroom",
+          "aliases": [
+            "Master Bedroom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "name": "Third Floor",
+      "aliases": [],
+      "rooms": [
+        {
+          "id": "bath_3",
+          "name": "Bathroom",
+          "aliases": [
+            "Bath",
+            "Third Floor Bath"
+          ]
+        },
+        {
+          "id": "office",
+          "name": "Office",
+          "aliases": [
+            "Study"
+          ]
+        },
+        {
+          "id": "hall_3",
+          "name": "Landing",
+          "aliases": [
+            "Hall",
+            "Third Floor Landing"
+          ]
+        },
+        {
+          "id": "laundry",
+          "name": "Laundry",
+          "aliases": []
+        },
+        {
+          "id": "roof_stair",
+          "name": "Roof Stair",
+          "aliases": []
+        },
+        {
+          "id": "playroom",
+          "name": "Playroom",
+          "aliases": []
+        },
+        {
+          "id": "studio",
+          "name": "Studio",
+          "aliases": []
+        }
+      ]
+    }
+  ]
+}
