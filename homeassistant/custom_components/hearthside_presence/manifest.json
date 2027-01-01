@@ -1,9 +1,0 @@
-{
-  "domain": "hearthside_presence",
-  "name": "Hearthside Presence",
-  "version": "1.0.0",
-  "codeowners": [],
-  "after_dependencies": ["recorder"],
-  "iot_class": "calculated",
-  "requirements": []
-}

@@ -1,4 +1,4 @@
-# Hearthside
+# Sherwani Manor
 
 A native iPhone and iPad app for a house run by [Home Assistant](https://www.home-assistant.io), with the Home Assistant integrations it works with. It shows the house in 3D with who is in which room, and covers the front door, the alarm, cameras, shades, music, climate, pets, electricity, a shared shopping list, voice and widgets.
 
@@ -18,7 +18,7 @@ A native iPhone and iPad app for a house run by [Home Assistant](https://www.hom
 The app has a demo mode that needs no Home Assistant. With Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
-cd app && xcodegen generate && open Hearthside.xcodeproj
+cd app && xcodegen generate && open SherwaniManor.xcodeproj
 ```
 
 Run it in a simulator, then turn on Demo Data in Settings, or launch with the `-demo` argument.

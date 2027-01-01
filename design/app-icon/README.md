@@ -2,7 +2,7 @@
 
 A brownstone as a flat orange shape on the app's dark background: cornice, three floors of windows, the front door and the stoop. It is kept this simple so it still reads at the smallest sizes iOS shows it.
 
-`build_icon.py` draws it into the app at `app/Hearthside/Assets.xcassets/AppIcon.appiconset/AppIcon.png`. Change the colors and the layout at the top of the script.
+`build_icon.py` draws it into the app at `app/SherwaniManor/Assets.xcassets/AppIcon.appiconset/AppIcon.png`. Change the colors and the layout at the top of the script.
 
 ```bash
 python3 design/app-icon/build_icon.py

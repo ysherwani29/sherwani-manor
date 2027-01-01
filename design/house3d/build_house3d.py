@@ -441,7 +441,7 @@ def build():
     }
 
 
-APP_MODEL = HERE.parents[1] / "app" / "Hearthside" / "Resources" / "House3D.json"
+APP_MODEL = HERE.parents[1] / "app" / "SherwaniManor" / "Resources" / "House3D.json"
 
 
 def round_all(value):

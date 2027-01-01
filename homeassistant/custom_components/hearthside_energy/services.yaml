@@ -1,3 +1,0 @@
-reload:
-  name: Reload
-  description: Read hearthside_energy.yaml again and work the costs out again.

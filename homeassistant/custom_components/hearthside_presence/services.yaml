@@ -1,3 +1,0 @@
-reload:
-  name: Reload
-  description: Read hearthside_presence.yaml again, after changing who is tracked or a timing.

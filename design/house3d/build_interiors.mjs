@@ -1,5 +1,5 @@
 // Builds the furnished cutaways the app shows when a floor is chosen: one .deflate file per floor in
-// app/Hearthside/Resources. Floors, walls, doors and windows come from the plan in
+// app/SherwaniManor/Resources. Floors, walls, doors and windows come from the plan in
 // design/floorplan/build_floorplan.py. The furniture is listed here, room by room.
 //
 //   node design/house3d/build_interiors.mjs

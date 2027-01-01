@@ -2,7 +2,7 @@
 """Draws the app icon: a brownstone as a flat orange shape on the app's dark background, simple
 enough to read at the smallest sizes iOS shows it.
 
-Writes app/Hearthside/Assets.xcassets/AppIcon.appiconset/AppIcon.png (1024 x 1024, no
+Writes app/SherwaniManor/Assets.xcassets/AppIcon.appiconset/AppIcon.png (1024 x 1024, no
 transparency, which the App Store requires). Needs the Pillow package.
 
 Run:  python3 design/app-icon/build_icon.py [preview.png]
@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-ICON = ROOT / "app" / "Hearthside" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
+ICON = ROOT / "app" / "SherwaniManor" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
 
 SIZE = 1024
 SS = 4                                    # drawn this many times larger, then reduced, for smooth edges

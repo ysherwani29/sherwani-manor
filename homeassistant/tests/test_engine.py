@@ -12,8 +12,8 @@ from engine import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-LAYOUT = Layout(json.loads((ROOT / "custom_components" / "hearthside_presence" / "layout.json").read_text()))
-SETTINGS = Settings.from_dict(yaml.safe_load((ROOT / "hearthside_presence.yaml").read_text()))
+LAYOUT = Layout(json.loads((ROOT / "custom_components" / "sherwani_presence" / "layout.json").read_text()))
+SETTINGS = Settings.from_dict(yaml.safe_load((ROOT / "sherwani_presence.yaml").read_text()))
 RULES = Rules(SETTINGS, LAYOUT)
 T = Timings()
 t0 = datetime.fromtimestamp(1_800_000_000, tz=timezone.utc)
@@ -405,7 +405,7 @@ def test_guests_with_their_own_code_count_until_the_door_is_locked_from_outside(
 
 
 def test_the_code_of_someone_who_gives_theirs_out_is_a_guest_not_them():
-    raw = yaml.safe_load((ROOT / "hearthside_presence.yaml").read_text())
+    raw = yaml.safe_load((ROOT / "sherwani_presence.yaml").read_text())
     raw["people"]["robin"]["code_given_out"] = True
     engine = Engine(Settings.from_dict(raw), LAYOUT)
     hall = SETTINGS.presence["entry_hall"]
@@ -447,7 +447,7 @@ def test_changing_a_timing_changes_the_rules():
     # The point of the settings file: a new gone_for takes effect without new code.
     states = lose(house(), ROBIN, secs(-100))
     assert Engine(SETTINGS, LAYOUT).update(lookup(states), t0)[0].people["robin"].is_home
-    data = yaml.safe_load((ROOT / "hearthside_presence.yaml").read_text())
+    data = yaml.safe_load((ROOT / "sherwani_presence.yaml").read_text())
     data["timings"]["gone_for"] = 60
     engine = Engine(SETTINGS, LAYOUT)
     engine.reconfigure(Settings.from_dict(data))

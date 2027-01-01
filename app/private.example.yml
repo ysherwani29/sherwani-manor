@@ -1,26 +1,26 @@
 # Your own house, without committing it. Copy this file to private.yml and
-# Hearthside/Model/HouseConfig.swift to Private/HouseConfig.swift, edit both, then generate with
+# SherwaniManor/Model/HouseConfig.swift to Private/HouseConfig.swift, edit both, then generate with
 #   xcodegen generate --spec private.yml
-# Git ignores private.yml and Private/. The same can be done for Hearthside/Model/HouseLayoutData.swift
-# (your floor plan) and the 3D files in Hearthside/Resources.
+# Git ignores private.yml and Private/. The same can be done for SherwaniManor/Model/HouseLayoutData.swift
+# (your floor plan) and the 3D files in SherwaniManor/Resources.
 include: [project.yml]
 settings:
   base:
     DEVELOPMENT_TEAM: ABCDE12345
 targets:
-  Hearthside:
+  SherwaniManor:
     sources:REPLACE:
-      - path: Hearthside
+      - path: SherwaniManor
         excludes: [Model/HouseConfig.swift]
       - path: Private
-  HearthsideWidgets:
+  SherwaniManorWidgets:
     sources:REPLACE:
-      - path: HearthsideWidgets
-      - path: Hearthside/Model
+      - path: SherwaniManorWidgets
+      - path: SherwaniManor/Model
         excludes: [House3DModel.swift, HouseConfig.swift]
       - path: Private
-      - path: Hearthside/Views/Palette.swift
-      - path: Hearthside/Services/Keychain.swift
-      - path: Hearthside/Services/HouseAPI.swift
-      - path: Hearthside/Intents/TalkToHouseIntent.swift
-      - path: Hearthside/Services/Biometry.swift
+      - path: SherwaniManor/Views/Palette.swift
+      - path: SherwaniManor/Services/Keychain.swift
+      - path: SherwaniManor/Services/HouseAPI.swift
+      - path: SherwaniManor/Intents/TalkToHouseIntent.swift
+      - path: SherwaniManor/Services/Biometry.swift

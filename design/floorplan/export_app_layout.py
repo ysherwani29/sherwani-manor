@@ -1,16 +1,16 @@
 """Write the app's floor plan geometry from the plan data in build_floorplan.py.
 
 build_floorplan.py calls write() every time it runs, so the app's floor plan
-(app/Hearthside/Model/HouseLayoutData.swift) always matches the drawing.
+(app/SherwaniManor/Model/HouseLayoutData.swift) always matches the drawing.
 Walls are cut at every door and opening here, so the app only has to fill rectangles.
 """
 from pathlib import Path
 
-APP_FILE = Path(__file__).resolve().parents[2] / "app" / "Hearthside" / "Model" / "HouseLayoutData.swift"
+APP_FILE = Path(__file__).resolve().parents[2] / "app" / "SherwaniManor" / "Model" / "HouseLayoutData.swift"
 # The same floors and rooms (ids, names, aliases, in plan order) for the Home Assistant integration
-# that works out who is home and where (homeassistant/custom_components/hearthside_presence).
+# that works out who is home and where (homeassistant/custom_components/sherwani_presence).
 PRESENCE_FILE = (Path(__file__).resolve().parents[2] / "homeassistant" / "custom_components"
-                 / "hearthside_presence" / "layout.json")
+                 / "sherwani_presence" / "layout.json")
 
 # Home Assistant's names for the floors where they differ from the app's (Bermuda reads the Parlor
 # Floor as the "First Floor"). Only the integration's layout carries these; the app keeps its own in

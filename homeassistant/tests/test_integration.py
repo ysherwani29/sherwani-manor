@@ -36,8 +36,8 @@ def lost(hass, name):
 
 
 async def setup(hass, code_given_out=False):
-    path = Path(hass.config.config_dir) / "hearthside_presence.yaml"
-    shutil.copy(ROOT / "hearthside_presence.yaml", path)
+    path = Path(hass.config.config_dir) / "sherwani_presence.yaml"
+    shutil.copy(ROOT / "sherwani_presence.yaml", path)
     if code_given_out:
         path.write_text(path.read_text().replace("    # code_given_out: true", "    code_given_out: true"))
     heard(hass, "robin_s_iphone", feet="3")
@@ -46,7 +46,7 @@ async def setup(hass, code_given_out=False):
     hass.states.async_set("binary_sensor.office_presence", "on")
     hass.states.async_set("binary_sensor.kitchen_presence", "on")
     hass.states.async_set("person.robin_hale", "home")
-    assert await async_setup_component(hass, "hearthside_presence", {"hearthside_presence": {}})
+    assert await async_setup_component(hass, "sherwani_presence", {"sherwani_presence": {}})
     await hass.async_block_till_done()
 
 
@@ -91,9 +91,9 @@ async def test_a_guest_code_counts_as_someone_else(hass):
 
 async def test_reload_takes_new_timings_without_a_restart(hass, freezer):
     await setup(hass)
-    path = Path(hass.config.config_dir) / "hearthside_presence.yaml"
+    path = Path(hass.config.config_dir) / "sherwani_presence.yaml"
     path.write_text(path.read_text().replace("gone_for: 120", "gone_for: 30"))
-    await hass.services.async_call("hearthside_presence", "reload", blocking=True)
+    await hass.services.async_call("sherwani_presence", "reload", blocking=True)
     await hass.async_block_till_done()
     lost(hass, "robin_s_iphone")
     lost(hass, "robin_s_apple_watch")
@@ -106,8 +106,8 @@ async def test_reload_takes_new_timings_without_a_restart(hass, freezer):
 
 async def test_a_broken_settings_file_keeps_the_last_good_one(hass):
     await setup(hass)
-    (Path(hass.config.config_dir) / "hearthside_presence.yaml").write_text("timings: {gone_fro: 1}\nfront_door: {operator: x}\n")
-    await hass.services.async_call("hearthside_presence", "reload", blocking=True)
+    (Path(hass.config.config_dir) / "sherwani_presence.yaml").write_text("timings: {gone_fro: 1}\nfront_door: {operator: x}\n")
+    await hass.services.async_call("sherwani_presence", "reload", blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.robin_home").state == "on"
 
@@ -157,7 +157,7 @@ async def test_a_restart_does_not_make_someone_just_lost(hass):
     def door_rows(_hass, _start, _end, entity_id, *_a, **_kw):
         return {entity_id: [State(entity_id, "Robin Hale", {"method": "keypad"}, last_changed=morning)]}
 
-    shutil.copy(ROOT / "hearthside_presence.yaml", Path(hass.config.config_dir) / "hearthside_presence.yaml")
+    shutil.copy(ROOT / "sherwani_presence.yaml", Path(hass.config.config_dir) / "sherwani_presence.yaml")
     for d in devices:
         lost(hass, d)
     heard(hass, "morgan_s_iphone")
@@ -166,7 +166,7 @@ async def test_a_restart_does_not_make_someone_just_lost(hass):
     with patch("homeassistant.components.recorder.get_instance", return_value=recorder), \
             patch("homeassistant.components.recorder.history.get_significant_states", history_rows), \
             patch("homeassistant.components.recorder.history.state_changes_during_period", door_rows):
-        assert await async_setup_component(hass, "hearthside_presence", {"hearthside_presence": {}})
+        assert await async_setup_component(hass, "sherwani_presence", {"sherwani_presence": {}})
         await hass.async_block_till_done()
     home = hass.states.get("binary_sensor.robin_home")
     assert home.state == "off"
@@ -182,10 +182,10 @@ PHOTO = "https://d3osa7xy9vsc0q.cloudfront.net/app/UserPhotos/42cfdfef.webp"
 
 
 def unlocks(hass):
-    """The hearthside_presence_front_door_unlocked events fired from now on."""
+    """The sherwani_presence_front_door_unlocked events fired from now on."""
     from pytest_homeassistant_custom_component.common import async_capture_events
 
-    return async_capture_events(hass, "hearthside_presence_front_door_unlocked")
+    return async_capture_events(hass, "sherwani_presence_front_door_unlocked")
 
 
 def operate(hass, name, method="keypad", picture=None):
@@ -218,7 +218,7 @@ async def test_the_yale_action_tells_fingerprint_from_code_behind_a_photo(hass):
     events = unlocks(hass)
     activity = SimpleNamespace(operated_by="Morgan Hale", action="pin_unlock", activity_id="act1",
                                activity_start_time=dt_util.utcnow())
-    with patch("custom_components.hearthside_presence.Presence._yale_activity", return_value=activity):
+    with patch("custom_components.sherwani_presence.Presence._yale_activity", return_value=activity):
         operate(hass, "Morgan Hale", picture=PHOTO)
         await hass.async_block_till_done()
     assert [(e.data["person"], e.data["method"], e.data["others"]) for e in events] == [("morgan", "code", ["robin"])]
@@ -235,7 +235,7 @@ async def test_the_code_of_someone_who_gives_theirs_out_is_a_guest_not_them(hass
     # Robin comes in by fingerprint (code_given_out): his code is someone else.
     code = SimpleNamespace(operated_by="Robin Hale", action="pin_unlock", activity_id="act1",
                            activity_start_time=dt_util.utcnow())
-    with patch("custom_components.hearthside_presence.Presence._yale_activity", return_value=code):
+    with patch("custom_components.sherwani_presence.Presence._yale_activity", return_value=code):
         operate(hass, "Robin Hale", picture=PHOTO)
         await hass.async_block_till_done()
     data = dict(events[0].data)
@@ -249,7 +249,7 @@ async def test_the_code_of_someone_who_gives_theirs_out_is_a_guest_not_them(hass
     await hass.async_block_till_done()
     finger = SimpleNamespace(operated_by="Robin Hale", action="finger_unlock", activity_id="act2",
                              activity_start_time=dt_util.utcnow())
-    with patch("custom_components.hearthside_presence.Presence._yale_activity", return_value=finger):
+    with patch("custom_components.sherwani_presence.Presence._yale_activity", return_value=finger):
         operate(hass, "Robin Hale", picture=PHOTO)
         await hass.async_block_till_done()
     assert [(e.data["person"], e.data["method"]) for e in events[1:]] == [("robin", "fingerprint")]

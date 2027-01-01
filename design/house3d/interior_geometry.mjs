@@ -302,7 +302,7 @@ export function createGeometry() {
 
     const parts = [...batches.values()].map(pack);
     const output = deflateRawSync(JSON.stringify({colors, parts}), {level: 9});
-    writeFileSync(path('../../app/Hearthside/Resources/' + name + '.deflate'), output);
+    writeFileSync(path('../../app/SherwaniManor/Resources/' + name + '.deflate'), output);
     console.log(name, parts.length + ' meshes, ' + colors.length + ' swatches, ' + output.length + ' bytes');
   }
 

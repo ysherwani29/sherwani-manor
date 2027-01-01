@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
-VOICE = ROOT / "custom_components" / "hearthside_voice"
+VOICE = ROOT / "custom_components" / "sherwani_voice"
 
 import sys  # noqa: E402
 
@@ -23,9 +23,9 @@ import words  # noqa: E402  (the integration's words.py has no Home Assistant im
 
 def load_settings():
     return words.Settings.from_files(
-        yaml.safe_load((ROOT / "hearthside_voice.yaml").read_text()),
-        yaml.safe_load((ROOT / "hearthside_presence.yaml").read_text()),
-        json.loads((ROOT / "custom_components" / "hearthside_presence" / "layout.json").read_text()),
+        yaml.safe_load((ROOT / "sherwani_voice.yaml").read_text()),
+        yaml.safe_load((ROOT / "sherwani_presence.yaml").read_text()),
+        json.loads((ROOT / "custom_components" / "sherwani_presence" / "layout.json").read_text()),
     )
 
 
@@ -110,7 +110,7 @@ def test_nothing_unlocks_the_door_or_turns_the_alarm_off():
         assert not names & {"SERVICE_UNLOCK", "SERVICE_OPEN", "SERVICE_ALARM_DISARM", "async_unlock", "async_open",
                             "async_alarm_disarm"}, path.name
     # Nor does the sentences file send anything to Home Assistant's own intents.
-    text = (ROOT / "custom_sentences" / "en" / "hearthside_voice.yaml").read_text()
+    text = (ROOT / "custom_sentences" / "en" / "sherwani_voice.yaml").read_text()
     assert not re.search(r"^  Hass\w+:", text, re.M)
 
 
@@ -126,7 +126,7 @@ def test_no_settings_name_a_routine_that_is_a_lock_or_the_alarm(settings):
 
 
 def test_the_blinds_are_the_apps(settings):
-    config = (REPO / "app/Hearthside/Model/HouseConfig.swift").read_text()
+    config = (REPO / "app/SherwaniManor/Model/HouseConfig.swift").read_text()
     app = {}
     for cover, room in re.findall(r'\.matter\("(\w+)", room: "(\w+)"', config):
         app.setdefault(room, []).append(f"cover.{cover}")
@@ -134,7 +134,7 @@ def test_the_blinds_are_the_apps(settings):
 
 
 def test_the_routines_are_the_apps(settings):
-    config = (REPO / "app/Hearthside/Model/HouseConfig.swift").read_text()
+    config = (REPO / "app/SherwaniManor/Model/HouseConfig.swift").read_text()
     scenes = dict(re.findall(r'HomeScene\(id: "((?:scene|script)\.\w+)", name: "([^"]+)"', config))
     for routine in settings.routines:
         if routine.entity in scenes:
@@ -142,18 +142,18 @@ def test_the_routines_are_the_apps(settings):
 
 
 def test_the_sentences_list_every_routine_and_nothing_else(settings):
-    sentences = yaml.safe_load((ROOT / "custom_sentences" / "en" / "hearthside_voice.yaml").read_text())
-    listed = {words.normalize(v["in"]): v["out"] for v in sentences["lists"]["hearthside_routine"]["values"]}
+    sentences = yaml.safe_load((ROOT / "custom_sentences" / "en" / "sherwani_voice.yaml").read_text())
+    listed = {words.normalize(v["in"]): v["out"] for v in sentences["lists"]["sherwani_routine"]["values"]}
     assert listed == settings.spoken_routines()
 
 
 def test_the_sentences_name_only_their_own_intents():
-    sentences = yaml.safe_load((ROOT / "custom_sentences" / "en" / "hearthside_voice.yaml").read_text())
+    sentences = yaml.safe_load((ROOT / "custom_sentences" / "en" / "sherwani_voice.yaml").read_text())
     names = set(sentences["intents"])
     code = (VOICE / "intents.py").read_text()
-    registered = set(re.findall(r'intent_type = "(Hearthside\w+)"', code))
+    registered = set(re.findall(r'intent_type = "(Sherwani\w+)"', code))
     assert names == registered
-    assert all(name.startswith("Hearthside") for name in names)
+    assert all(name.startswith("Sherwani") for name in names)
 
 
 def test_the_people_come_from_presence(settings):
@@ -245,7 +245,7 @@ def test_the_words_of_the_weather_now():
 
 
 def test_the_speakers_are_the_apps(settings):
-    app = (REPO / "app" / "Hearthside" / "Model" / "HouseConfig.swift").read_text()
+    app = (REPO / "app" / "SherwaniManor" / "Model" / "HouseConfig.swift").read_text()
     for room, players in settings.speakers.items():
         for player in players:
             assert f'("{room}", RoomDevice(entityId: "{player}", kind: .speaker' in app, (room, player)

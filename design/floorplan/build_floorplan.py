@@ -575,7 +575,7 @@ def build():
         '<rect width="0.5" height="0.5" fill="#EAF2FB"/><path d="M0 0H0.5M0 0V0.5" stroke="#B7CDE6" stroke-width="0.05" fill="none"/></pattern>'
         '</defs>'
         '<rect width="100%%" height="100%%" fill="#FFFFFF"/>'
-        '<text x="%d" y="58" font-size="30" font-weight="700" fill="%s">Hearthside floor plans</text>'
+        '<text x="%d" y="58" font-size="30" font-weight="700" fill="%s">Sherwani Manor floor plans</text>'
         '<text x="%d" y="86" font-size="14" fill="%s">An example house, to scale. Rear at the top, street at the bottom.</text>'
         '%s%s%s</svg>'
         % (width, height, width, height, left_px, INK, left_px, MUTED,

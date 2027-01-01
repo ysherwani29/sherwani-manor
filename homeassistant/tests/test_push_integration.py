@@ -21,10 +21,10 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError 
 from homeassistant.setup import async_setup_component  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockUser  # noqa: E402
 
-import custom_components.hearthside_push as hearthside_push  # noqa: E402
+import custom_components.sherwani_push as sherwani_push  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-KEY_FILE = "AuthKey_XXXXXXXXXX.p8"  # the name the repo's hearthside_push.yaml gives; the key here is made up
+KEY_FILE = "AuthKey_XXXXXXXXXX.p8"  # the name the repo's sherwani_push.yaml gives; the key here is made up
 TOKEN_A = "a1" * 32
 TOKEN_B = "b2" * 32
 TOKEN_C = "c3" * 32
@@ -37,7 +37,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 @pytest.fixture(autouse=True)
 def no_waiting(monkeypatch):
-    monkeypatch.setattr(hearthside_push, "RETRY_AFTER", 0)
+    monkeypatch.setattr(sherwani_push, "RETRY_AFTER", 0)
 
 
 class Apple:
@@ -65,7 +65,7 @@ class Apple:
 @pytest.fixture
 def apple(monkeypatch):
     apple = Apple()
-    monkeypatch.setattr(hearthside_push, "_make_client",
+    monkeypatch.setattr(sherwani_push, "_make_client",
                         lambda hass: httpx.AsyncClient(transport=httpx.MockTransport(apple.handle)))
     return apple
 
@@ -76,7 +76,7 @@ def clean_config(hass):
     config = Path(hass.config.config_dir)
 
     def clean():
-        for name in ("hearthside_push.yaml", KEY_FILE):
+        for name in ("sherwani_push.yaml", KEY_FILE):
             (config / name).unlink(missing_ok=True)
 
     clean()
@@ -89,14 +89,14 @@ def public_key(hass, clean_config):
     """Puts the repo's settings and a made-up push key in the config folder. Returns the public half."""
     private = ec.generate_private_key(ec.SECP256R1())
     config = Path(hass.config.config_dir)
-    shutil.copy(ROOT / "hearthside_push.yaml", config / "hearthside_push.yaml")
+    shutil.copy(ROOT / "sherwani_push.yaml", config / "sherwani_push.yaml")
     (config / KEY_FILE).write_bytes(private.private_bytes(
         serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
     return private.public_key()
 
 
 async def setup(hass):
-    assert await async_setup_component(hass, "hearthside_push", {"hearthside_push": {}})
+    assert await async_setup_component(hass, "sherwani_push", {"sherwani_push": {}})
     await hass.async_block_till_done()
 
 
@@ -108,7 +108,7 @@ async def user_for(hass, person: str) -> Context:
 
 
 async def call(hass, action, data, context=None, response=True):
-    return await hass.services.async_call("hearthside_push", action, data, blocking=True, context=context,
+    return await hass.services.async_call("sherwani_push", action, data, blocking=True, context=context,
                                           return_response=response)
 
 
@@ -127,7 +127,7 @@ async def test_a_phone_belongs_to_the_person_whose_user_registered_it(hass, hass
     morgan = await user_for(hass, "person.morgan")
     answer = await call(hass, "register", {"token": TOKEN_A.upper(), "name": "Morgan's iPhone", "muted": ["pets"]}, morgan)
     assert answer == {"person": "morgan", "environment": "production", "muted": ["pets"]}
-    stored = hass_storage["hearthside_push"]["data"]["devices"]
+    stored = hass_storage["sherwani_push"]["data"]["devices"]
     assert [(d["token"], d["person"], d["environment"], d["name"], d["muted"]) for d in stored] == [
         (TOKEN_A, "morgan", "production", "Morgan's iPhone", ["pets"])]
     assert stored[0]["updated"]
@@ -152,11 +152,11 @@ async def test_registering_is_refused_for_nobody_or_a_stranger_or_a_bad_token(ha
         await call(hass, "register", {"token": TOKEN_A, "person": "sitter"})
     with pytest.raises(ServiceValidationError, match="not a device token"):
         await call(hass, "register", {"token": "hello", "person": "robin"})
-    assert "hearthside_push" not in hass_storage
+    assert "sherwani_push" not in hass_storage
 
 
 async def test_the_phones_are_remembered_over_a_restart(hass, hass_storage, public_key, apple):
-    hass_storage["hearthside_push"] = {"version": 1, "key": "hearthside_push", "data": {"devices": [
+    hass_storage["sherwani_push"] = {"version": 1, "key": "sherwani_push", "data": {"devices": [
         {"token": TOKEN_A, "environment": "production", "person": "robin", "name": "Robin's iPhone", "muted": [], "updated": ""}]}}
     await setup(hass)
     assert await call(hass, "send", {"title": "Hello"}) == {"sent": 1, "failed": 0, "removed": 0}
@@ -168,7 +168,7 @@ async def test_unregistering_forgets_the_phone(hass, hass_storage, public_key, a
     await register_three(hass)
     await call(hass, "unregister", {"token": TOKEN_A}, response=False)
     await call(hass, "unregister", {"token": "not a token"}, response=False)
-    assert [d["token"] for d in hass_storage["hearthside_push"]["data"]["devices"]] == [TOKEN_B, TOKEN_C]
+    assert [d["token"] for d in hass_storage["sherwani_push"]["data"]["devices"]] == [TOKEN_B, TOKEN_C]
 
 
 # MARK: sending
@@ -190,7 +190,7 @@ async def test_a_notification_reaches_apple_signed_and_addressed(hass, public_ke
 
     request = by_token[TOKEN_A]
     assert request.method == "POST"
-    assert request.headers["apns-topic"] == "com.example.hearthside"
+    assert request.headers["apns-topic"] == "com.example.sherwanimanor"
     assert request.headers["apns-push-type"] == "alert"
     assert request.headers["apns-priority"] == "10"
     assert request.headers["apns-collapse-id"] == "doorbell"
@@ -243,7 +243,7 @@ async def test_a_phone_apple_no_longer_knows_is_forgotten(hass, hass_storage, pu
     await register_three(hass)
     apple.answers = {TOKEN_A: [(410, "Unregistered")], TOKEN_B: [(400, "BadDeviceToken")]}
     assert await call(hass, "send", {"title": "Hello"}) == {"sent": 1, "failed": 0, "removed": 2}
-    assert [d["token"] for d in hass_storage["hearthside_push"]["data"]["devices"]] == [TOKEN_C]
+    assert [d["token"] for d in hass_storage["sherwani_push"]["data"]["devices"]] == [TOKEN_C]
     # No second try for a phone that is gone.
     assert sorted(apple.sent_to()) == [TOKEN_A, TOKEN_B, TOKEN_C]
 
@@ -259,7 +259,7 @@ async def test_one_more_try_when_apple_is_unwell_or_out_of_reach(hass, hass_stor
     assert await call(hass, "send", {"title": "Hello"}) == {"sent": 2, "failed": 1, "removed": 0}
     assert sorted(apple.sent_to()) == [TOKEN_A, TOKEN_A, TOKEN_B, TOKEN_B, TOKEN_C, TOKEN_C]
     # A phone that could not be reached is kept.
-    assert len(hass_storage["hearthside_push"]["data"]["devices"]) == 3
+    assert len(hass_storage["sherwani_push"]["data"]["devices"]) == 3
 
 
 async def test_an_expired_signing_token_is_signed_again(hass, public_key, apple):
@@ -278,14 +278,14 @@ async def test_a_wrong_key_fails_without_trying_again(hass, hass_storage, public
     apple.answers = {TOKEN_A: [(403, "InvalidProviderToken")]}
     assert await call(hass, "send", {"title": "Hello"}) == {"sent": 0, "failed": 1, "removed": 0}
     assert apple.sent_to() == [TOKEN_A]
-    assert len(hass_storage["hearthside_push"]["data"]["devices"]) == 1
+    assert len(hass_storage["sherwani_push"]["data"]["devices"]) == 1
 
 
 # MARK: settings
 
 async def test_without_its_settings_home_assistant_still_starts_and_the_actions_say_why(hass, apple):
     await setup(hass)
-    with pytest.raises(HomeAssistantError, match="hearthside_push.yaml could not be read"):
+    with pytest.raises(HomeAssistantError, match="sherwani_push.yaml could not be read"):
         await call(hass, "send", {"title": "Hello"})
     with pytest.raises(HomeAssistantError, match="not set up"):
         await call(hass, "register", {"token": TOKEN_A, "person": "robin"})
@@ -315,7 +315,7 @@ async def test_a_missing_or_broken_key_says_so(hass, public_key, apple):
 async def test_a_bad_edit_keeps_the_last_good_settings(hass, public_key, apple):
     await setup(hass)
     await call(hass, "register", {"token": TOKEN_A, "person": "robin"})
-    (Path(hass.config.config_dir) / "hearthside_push.yaml").write_text("people: [oops")
+    (Path(hass.config.config_dir) / "sherwani_push.yaml").write_text("people: [oops")
     with pytest.raises(HomeAssistantError):
         await call(hass, "reload", {}, response=False)
     assert await call(hass, "send", {"title": "Hello"}) == {"sent": 1, "failed": 0, "removed": 0}

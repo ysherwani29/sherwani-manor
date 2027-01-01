@@ -40,8 +40,8 @@ from pytest_homeassistant_custom_component.common import (  # noqa: E402
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SENTENCES = ROOT / "custom_sentences" / "en" / "hearthside_voice.yaml"
-SETTINGS = yaml.safe_load((ROOT / "hearthside_voice.yaml").read_text())
+SENTENCES = ROOT / "custom_sentences" / "en" / "sherwani_voice.yaml"
+SETTINGS = yaml.safe_load((ROOT / "sherwani_voice.yaml").read_text())
 
 LOCK = "lock.front_door"
 CONTACT = "binary_sensor.front_door_door"
@@ -102,11 +102,11 @@ def config_files(hass):
     sentences = config / "custom_sentences" / "en"
     sentences.mkdir(parents=True, exist_ok=True)
     shutil.copy(SENTENCES, sentences / SENTENCES.name)
-    shutil.copy(ROOT / "hearthside_voice.yaml", config / "hearthside_voice.yaml")
-    shutil.copy(ROOT / "hearthside_presence.yaml", config / "hearthside_presence.yaml")
+    shutil.copy(ROOT / "sherwani_voice.yaml", config / "sherwani_voice.yaml")
+    shutil.copy(ROOT / "sherwani_presence.yaml", config / "sherwani_presence.yaml")
     yield
     (sentences / SENTENCES.name).unlink(missing_ok=True)
-    (config / "hearthside_voice.yaml").unlink(missing_ok=True)
+    (config / "sherwani_voice.yaml").unlink(missing_ok=True)
 
 
 class House:
@@ -134,7 +134,7 @@ async def house(hass):
     s = hass.states.async_set
     s("person.robin_hale", "home", {"user_id": robin.id, "friendly_name": "Robin"})
     s("person.morgan", "not_home", {"user_id": morgan.id, "friendly_name": "Morgan"})
-    # What hearthside_presence writes.
+    # What sherwani_presence writes.
     s("binary_sensor.robin_home", "on")
     s("sensor.robin_place", "office")
     s("binary_sensor.morgan_home", "off")
@@ -166,7 +166,7 @@ async def house(hass):
     async_mock_service(hass, "weather", "get_forecasts", response={WEATHER: {"forecast": forecast()}},
                        supports_response=SupportsResponse.ONLY)
     assert await async_setup_component(hass, "homeassistant", {})
-    assert await async_setup_component(hass, "hearthside_voice", {"hearthside_voice": {}})
+    assert await async_setup_component(hass, "sherwani_voice", {"sherwani_voice": {}})
     await hass.async_block_till_done()
     return h
 
@@ -177,7 +177,7 @@ async def say(hass, text, context=None, device_id=None, satellite_id=None):
                                   satellite_id=satellite_id)
     response = result.response.as_dict()
     plain = response["speech"]["plain"]
-    mark = (plain.get("extra_data") or {}).get("hearthside")
+    mark = (plain.get("extra_data") or {}).get("sherwani")
     return plain["speech"], mark, response
 
 
@@ -613,7 +613,7 @@ async def test_a_speakers_request_is_logged_and_the_apps_is_not(hass, house):
     await say(hass, "Is the front door locked?", device_id=device_id)
     await hass.async_block_till_done()
     assert [e.data for e in entries] == [{
-        "name": "Voice", "domain": "hearthside_voice",
+        "name": "Voice", "domain": "sherwani_voice",
         "message": "Kitchen: Is the front door locked? \u2014 The front door is locked and closed.",
     }]
     # From a satellite, the entry names its entity, which is how the app's Activity finds it.
@@ -621,14 +621,14 @@ async def test_a_speakers_request_is_logged_and_the_apps_is_not(hass, house):
     await say(hass, "close the blinds", satellite_id=satellite)
     await hass.async_block_till_done()
     assert entries[-1].data == {
-        "name": "Voice", "domain": "hearthside_voice", "entity_id": "assist_satellite.office_speaker",
+        "name": "Voice", "domain": "sherwani_voice", "entity_id": "assist_satellite.office_speaker",
         "message": "Office: close the blinds \u2014 Closing the 2 Office blinds.",
     }
 
 
 # ---- Rule 3: the lock and the alarm are never exposed ----
 
-EXPOSED = "binary_sensor.hearthside_voice_exposed"
+EXPOSED = "binary_sensor.sherwani_voice_exposed"
 
 
 async def test_the_exposure_check(hass, house):
@@ -694,10 +694,10 @@ async def test_the_alarms_switches_and_scenes_count_and_its_sensors_dont(hass, h
 
 
 async def test_reload_keeps_the_last_good_settings(hass, house):
-    path = Path(hass.config.config_dir) / "hearthside_voice.yaml"
+    path = Path(hass.config.config_dir) / "sherwani_voice.yaml"
     path.write_text("blinds:\n  office: [light.not_a_cover]\n")
     with pytest.raises(Exception, match="not a cover"):
-        await hass.services.async_call("hearthside_voice", "reload", {}, blocking=True)
+        await hass.services.async_call("sherwani_voice", "reload", {}, blocking=True)
     said, _, _ = await say(hass, "close the office blinds")
     assert said == "Closing the 2 Office blinds."
 
@@ -876,13 +876,13 @@ async def test_claude_can_play_music(hass, house, spotify, aioclient_mock):
     for player in (LIVING, KITCHEN, KITCHEN_2, ARC):
         async_expose_entity(hass, "conversation", player, True)
     api = await claude_tools(hass, house.robin)
-    tool = next(t for t in api.tools if t.name == "hearthside_voice__play_music")
+    tool = next(t for t in api.tools if t.name == "sherwani_voice__play_music")
     assert "Living Room, Kitchen, Primary Bedroom" in tool.description
-    assert "hearthside_voice__play_music" in api.api_prompt
+    assert "sherwani_voice__play_music" in api.api_prompt
     spotify()
     aioclient_mock.get(SPOTIFY_SEARCH, json=answer(playlist=[("Relaxing Jazz", "jazz")]))
     result = await api.async_call_tool(ToolInput(
-        "hearthside_voice__play_music", {"query": "relaxing jazz playlist", "room": "Living Room"}))
+        "sherwani_voice__play_music", {"query": "relaxing jazz playlist", "room": "Living Room"}))
     assert result.data["speech"]["plain"]["speech"] == "Playing the playlist Relaxing Jazz in the Living Room."
     assert played(house) == [(LIVING, "spotify://playlist", "spotify://spotifyentry/spotify:playlist:jazz", "replace")]
     (_, url, _, _), = aioclient_mock.mock_calls
@@ -894,4 +894,4 @@ async def test_claude_gets_no_music_tool_unless_every_speaker_is_exposed(hass, h
         async_expose_entity(hass, "conversation", player, True)
     async_expose_entity(hass, "conversation", ARC, False)
     api = await claude_tools(hass)
-    assert "hearthside_voice__play_music" not in [t.name for t in api.tools]
+    assert "sherwani_voice__play_music" not in [t.name for t in api.tools]

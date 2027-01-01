@@ -6,9 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "custom_components" / "hearthside_presence"))
-sys.path.insert(0, str(ROOT / "custom_components" / "hearthside_push"))
-sys.path.insert(0, str(ROOT / "custom_components" / "hearthside_energy"))
+sys.path.insert(0, str(ROOT / "custom_components" / "sherwani_presence"))
+sys.path.insert(0, str(ROOT / "custom_components" / "sherwani_push"))
+sys.path.insert(0, str(ROOT / "custom_components" / "sherwani_energy"))
 
 try:
     # pytest-homeassistant-custom-component imports its own custom_components package first: add ours.

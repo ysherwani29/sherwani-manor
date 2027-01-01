@@ -29,7 +29,7 @@ def hours(day, count, kwh=1.0):
 
 def test_the_settings_file_gives_the_bill():
     """The example in the file: 30 days, 300 kWh, $120."""
-    [main] = read_settings(yaml.safe_load((ROOT / "hearthside_energy.yaml").read_text()))
+    [main] = read_settings(yaml.safe_load((ROOT / "sherwani_energy.yaml").read_text()))
     assert main.usage == "opower:utility_elec_0000000000_energy_consumption"
     days = [(datetime(2026, 2, 1, tzinfo=NEW_YORK) + timedelta(days=n)).timestamp() for n in range(30)]
     rows = work_out(main, [(day, 300 / 30) for day in days], NEW_YORK)

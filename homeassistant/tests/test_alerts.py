@@ -1,4 +1,4 @@
-"""The alerts in hearthside_alerts.yaml, run as automations in a real (test) Home Assistant. The
+"""The alerts in sherwani_alerts.yaml, run as automations in a real (test) Home Assistant. The
 push integration's send action is replaced by a recorder: nothing is sent.
 
 Needs pytest-homeassistant-custom-component:
@@ -23,11 +23,11 @@ from pytest_homeassistant_custom_component.common import (  # noqa: E402
     async_mock_service,
 )
 
-import custom_components.hearthside_push as hearthside_push  # noqa: E402
+import custom_components.sherwani_push as sherwani_push  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
-ALERTS = yaml.safe_load((ROOT / "hearthside_alerts.yaml").read_text())
+ALERTS = yaml.safe_load((ROOT / "sherwani_alerts.yaml").read_text())
 DOORBELL = "event.front_doorbell_chime"
 # The switch a Google Home automation turns on when the doorbell is pressed.
 RANG = "input_boolean.doorbell_rang"
@@ -41,8 +41,8 @@ def stamp(when) -> str:
 
 @pytest.fixture
 async def sent(hass):
-    """Home Assistant with the alerts loaded; gives the calls made to hearthside_push.send."""
-    calls = async_mock_service(hass, "hearthside_push", "send")
+    """Home Assistant with the alerts loaded; gives the calls made to sherwani_push.send."""
+    calls = async_mock_service(hass, "sherwani_push", "send")
     hass.states.async_set(DOORBELL, "unknown", {"event_types": ["ring"], "event_type": None})
     assert await async_setup_component(hass, "input_boolean", HELPERS)
     assert await async_setup_component(hass, "automation", {"automation": ALERTS})
@@ -92,16 +92,16 @@ def test_every_alert_has_its_own_id_and_name():
     ids = [alert["id"] for alert in ALERTS]
     assert len(set(ids)) == len(ids)
     # The alerts to the app, and voice's announcements on the speakers.
-    assert all((alert["id"].startswith("hearthside_alert_") and alert["alias"].startswith("Alert: "))
-               or (alert["id"].startswith("hearthside_voice_") and alert["alias"].startswith("Voice: "))
+    assert all((alert["id"].startswith("sherwani_alert_") and alert["alias"].startswith("Alert: "))
+               or (alert["id"].startswith("sherwani_voice_") and alert["alias"].startswith("Voice: "))
                for alert in ALERTS)
 
 
 def sends():
-    """Every hearthside_push.send in the file, with the alert it belongs to."""
+    """Every sherwani_push.send in the file, with the alert it belongs to."""
     for alert in ALERTS:
         for step in alert["actions"]:
-            if step.get("action") == "hearthside_push.send":
+            if step.get("action") == "sherwani_push.send":
                 yield alert["id"], step["data"]
 
 
@@ -109,15 +109,15 @@ def test_every_send_is_one_the_push_integration_accepts():
     found = list(sends())
     assert found
     for _, data in found:
-        hearthside_push.SEND(dict(data))
+        sherwani_push.SEND(dict(data))
 
 
 def test_every_kind_and_link_is_one_the_app_knows():
     # The app picks a notification's buttons from its kind and its screen from its link; a name
     # it does not know gets neither.
-    push = (REPO / "app/Hearthside/Model/Push.swift").read_text()
+    push = (REPO / "app/SherwaniManor/Model/Push.swift").read_text()
     kinds = re.search(r"enum PushKind[^{]*\{\s*case ([a-z, ]+)", push).group(1).replace(" ", "").split(",")
-    links = re.findall(r'case \w+ = "([a-z-]+)"', (REPO / "app/Hearthside/Model/AppLink.swift").read_text())
+    links = re.findall(r'case \w+ = "([a-z-]+)"', (REPO / "app/SherwaniManor/Model/AppLink.swift").read_text())
     assert "doorbell" in kinds and "camera" in links
     for alert, data in sends():
         assert data["kind"] in kinds, alert
@@ -254,7 +254,7 @@ async def test_turning_the_switch_off_is_not_a_ring(hass, sent):
 
 
 async def test_a_switch_left_on_by_a_restart_is_turned_off_without_ringing(hass):
-    calls = async_mock_service(hass, "hearthside_push", "send")
+    calls = async_mock_service(hass, "sherwani_push", "send")
     assert await async_setup_component(hass, "input_boolean", HELPERS)
     hass.states.async_set(DOORBELL, "unknown")
     await hass.services.async_call("input_boolean", "turn_on", {"entity_id": RANG}, blocking=True)
@@ -272,7 +272,7 @@ async def test_a_switch_left_on_by_a_restart_is_turned_off_without_ringing(hass)
 
 # ---- Who unlocked the front door ----
 
-UNLOCKED = "hearthside_presence_front_door_unlocked"
+UNLOCKED = "sherwani_presence_front_door_unlocked"
 
 
 async def unlock(hass, name, person, method, guest=False, others=("robin", "morgan")):
@@ -325,8 +325,8 @@ async def announced(hass, sent):
 
 
 def test_the_announcement_rings_with_the_doorbell_alert():
-    voice = next(a for a in ALERTS if a["id"] == "hearthside_voice_doorbell_announcement")
-    doorbell = next(a for a in ALERTS if a["id"] == "hearthside_alert_doorbell")
+    voice = next(a for a in ALERTS if a["id"] == "sherwani_voice_doorbell_announcement")
+    doorbell = next(a for a in ALERTS if a["id"] == "sherwani_alert_doorbell")
     assert voice["triggers"] == doorbell["triggers"]
     assert voice["conditions"][0] == {"and": doorbell["conditions"]}
 
@@ -380,7 +380,7 @@ COLD = "binary_sensor.zone14_basement_cold"
 
 
 def alert(name):
-    return next(a for a in ALERTS if a["id"] == f"hearthside_alert_{name}")
+    return next(a for a in ALERTS if a["id"] == f"sherwani_alert_{name}")
 
 
 def watched(name):
@@ -423,7 +423,7 @@ async def minute(hass):
 def test_the_alarms_zones_are_the_apps():
     # The app names each zone and says what kind it is (HouseConfig.alarmZones); the alerts name
     # them again here. Every detector and leak sensor the app knows is watched, under the same name.
-    config = (REPO / "app/Hearthside/Model/HouseConfig.swift").read_text()
+    config = (REPO / "app/SherwaniManor/Model/HouseConfig.swift").read_text()
     app = {}
     for entity, name, kind in re.findall(r'AlarmZone\(entityId: "?(\w[\w.]*)"?, name: "([^"]+)", kind: \.(\w+)', config):
         if entity == "alarmFrontDoor":
@@ -446,19 +446,19 @@ def test_the_alarms_zones_are_the_apps():
 
 
 def test_the_reminder_is_at_the_time_the_app_says():
-    alarm = (REPO / "app/Hearthside/Model/Alarm.swift").read_text()
+    alarm = (REPO / "app/SherwaniManor/Model/Alarm.swift").read_text()
     hour, minute = re.search(r"reminderStart = \(hour: (\d+), minute: (\d+)\)", alarm).groups()
     assert alert("arm_reminder")["triggers"] == [{"trigger": "time", "at": f"{int(hour):02}:{int(minute):02}:00"}]
 
 
 def test_no_alert_does_anything_to_the_alarm():
     # The alerts only tell. Arming and turning the alarm off are the app's, with its own checks.
-    text = (ROOT / "hearthside_alerts.yaml").read_text()
+    text = (ROOT / "sherwani_alerts.yaml").read_text()
     assert "alarm_control_panel." not in re.sub(r"alarm_control_panel\.house_alarm", "", text)
     for found in ALERTS:
         for step in found["actions"]:
-            assert step.get("action", "hearthside_push.send") in (
-                "hearthside_push.send", "input_boolean.turn_off", "assist_satellite.announce"), found["id"]
+            assert step.get("action", "sherwani_push.send") in (
+                "sherwani_push.send", "input_boolean.turn_off", "assist_satellite.announce"), found["id"]
 
 
 def alarms(house):

@@ -25,10 +25,10 @@ from pytest_homeassistant_custom_component.components.recorder.common import (  
     async_wait_recording_done,
 )
 
-import custom_components.hearthside_energy as hearthside_energy  # noqa: E402
+import custom_components.sherwani_energy as sherwani_energy  # noqa: E402
 
 USAGE = "opower:utility_elec_1_energy_consumption"
-OWN = "hearthside_energy:home_power_cost"
+OWN = "sherwani_energy:home_power_cost"
 NEW_YORK = ZoneInfo("America/New_York")
 SETTINGS = """
 costs:
@@ -50,7 +50,7 @@ def auto_enable_custom_integrations(recorder_mock, enable_custom_integrations):
 @pytest.fixture(autouse=True)
 async def settings(hass):
     await hass.config.async_set_time_zone("America/New_York")
-    path = Path(hass.config.config_dir) / hearthside_energy.SETTINGS_FILE
+    path = Path(hass.config.config_dir) / sherwani_energy.SETTINGS_FILE
 
     def write(text=None, per_kwh=0.5, usage=USAGE):
         path.write_text(text if text is not None else SETTINGS.format(per_kwh=per_kwh, usage=usage))
@@ -80,7 +80,7 @@ async def costs(hass):
 
 
 async def set_up(hass):
-    assert await async_setup_component(hass, "hearthside_energy", {"hearthside_energy": None})
+    assert await async_setup_component(hass, "sherwani_energy", {"sherwani_energy": None})
     await hass.async_block_till_done()
 
 
@@ -100,7 +100,7 @@ async def test_new_usage_gets_a_cost_within_the_hour(hass):
     await set_up(hass)
     assert (await costs(hass))[-1]["sum"] == pytest.approx(12 * 0.5 + 2.4)
     await use(hass, 12, first=12)
-    async_fire_time_changed(hass, dt_util.utcnow() + hearthside_energy.LOOK_EVERY + timedelta(seconds=1))
+    async_fire_time_changed(hass, dt_util.utcnow() + sherwani_energy.LOOK_EVERY + timedelta(seconds=1))
     rows = await costs(hass)
     # The day's fixed charge is now shared by 24 hours, not charged twice.
     assert [row["state"] for row in rows] == pytest.approx([0.6] * 24)
@@ -112,10 +112,10 @@ async def test_nothing_is_written_when_nothing_is_new(hass, monkeypatch):
     await set_up(hass)
     await costs(hass)
     written = []
-    monkeypatch.setattr(hearthside_energy, "async_add_external_statistics", lambda *args: written.append(args))
-    async_fire_time_changed(hass, dt_util.utcnow() + hearthside_energy.LOOK_EVERY + timedelta(seconds=1))
+    monkeypatch.setattr(sherwani_energy, "async_add_external_statistics", lambda *args: written.append(args))
+    async_fire_time_changed(hass, dt_util.utcnow() + sherwani_energy.LOOK_EVERY + timedelta(seconds=1))
     await hass.async_block_till_done(wait_background_tasks=True)
-    await hass.services.async_call("hearthside_energy", "reload", blocking=True)
+    await hass.services.async_call("sherwani_energy", "reload", blocking=True)
     assert written == []
 
 
@@ -124,7 +124,7 @@ async def test_a_new_rate_needs_only_a_reload(hass, settings):
     await set_up(hass)
     await costs(hass)
     settings(per_kwh=1)
-    await hass.services.async_call("hearthside_energy", "reload", blocking=True)
+    await hass.services.async_call("sherwani_energy", "reload", blocking=True)
     assert (await costs(hass))[-1]["sum"] == pytest.approx(24 + 2.4)
 
 
@@ -133,9 +133,9 @@ async def test_a_mistake_in_the_settings_keeps_the_last_good_ones(hass, settings
     await set_up(hass)
     settings("costs: [oops")
     with pytest.raises(HomeAssistantError, match="not valid YAML"):
-        await hass.services.async_call("hearthside_energy", "reload", blocking=True)
+        await hass.services.async_call("sherwani_energy", "reload", blocking=True)
     await use(hass, 12, first=12)
-    async_fire_time_changed(hass, dt_util.utcnow() + hearthside_energy.LOOK_EVERY + timedelta(seconds=1))
+    async_fire_time_changed(hass, dt_util.utcnow() + sherwani_energy.LOOK_EVERY + timedelta(seconds=1))
     assert len(await costs(hass)) == 24
 
 
@@ -143,7 +143,7 @@ async def test_no_settings_and_no_usage_do_not_stop_the_start(hass, settings):
     settings("")
     await set_up(hass)
     settings()
-    await hass.services.async_call("hearthside_energy", "reload", blocking=True)
+    await hass.services.async_call("sherwani_energy", "reload", blocking=True)
     assert await costs(hass) == []
 
 

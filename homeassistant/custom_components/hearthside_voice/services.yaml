@@ -1,3 +1,0 @@
-reload:
-  name: Reload
-  description: Read hearthside_voice.yaml and hearthside_presence.yaml's people again, and have Assist read its sentences again.

@@ -1,0 +1,10 @@
+{
+  "domain": "sherwani_voice",
+  "name": "Sherwani Voice",
+  "version": "1.0.0",
+  "codeowners": [],
+  "dependencies": ["conversation", "intent"],
+  "after_dependencies": ["sherwani_presence", "script", "scene"],
+  "iot_class": "calculated",
+  "requirements": []
+}
